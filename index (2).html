@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>شركة أولاد محيي الدين - نظام الحسابات</title>
+<style>
+body { font-family: Arial, sans-serif; direction: rtl; margin: 20px; }
+h1 { text-align: center; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+th, td { border: 1px solid #000; padding: 8px; text-align: center; }
+button { padding: 5px 10px; margin: 2px; cursor: pointer; }
+input, select { padding: 5px; margin: 2px; }
+</style>
+</head>
+<body>
+<h1>شركة أولاد محيي الدين - نظام الحسابات</h1>
+
+<h2>المنتجات</h2>
+<table id="productsTable">
+<tr><th>اسم المنتج</th><th>السعر</th><th>الكمية</th><th>إجراءات</th></tr>
+</table>
+<input type="text" id="productName" placeholder="اسم المنتج">
+<input type="number" id="productPrice" placeholder="السعر">
+<input type="number" id="productQty" placeholder="الكمية">
+<button onclick="addProduct()">إضافة منتج</button>
+
+<h2>الفواتير</h2>
+<table id="invoicesTable">
+<tr><th>المنتج</th><th>الكمية</th><th>السعر الإجمالي</th></tr>
+</table>
+<select id="invoiceProduct"></select>
+<input type="number" id="invoiceQty" placeholder="الكمية">
+<button onclick="addInvoice()">إضافة فاتورة</button>
+
+<h3>إجمالي المبيعات: <span id="totalSales">0</span> ج.م</h3>
+
+<script>
+let products = [];
+let totalSales = 0;
+
+function updateProductDropdown() {
+  const select = document.getElementById("invoiceProduct");
+  select.innerHTML = "";
+  products.forEach((p, i) => {
+    let option = document.createElement("option");
+    option.value = i;
+    option.text = p.name;
+    select.add(option);
+  });
+}
+
+function renderProducts() {
+  const table = document.getElementById("productsTable");
+  table.innerHTML = "<tr><th>اسم المنتج</th><th>السعر</th><th>الكمية</th><th>إجراءات</th></tr>";
+  products.forEach((p, i) => {
+    let row = table.insertRow();
+    row.insertCell(0).innerText = p.name;
+    row.insertCell(1).innerText = p.price;
+    row.insertCell(2).innerText = p.qty;
+    let actions = row.insertCell(3);
+    actions.innerHTML = `<button onclick="deleteProduct(${i})">حذف</button>`;
+  });
+  updateProductDropdown();
+}
+
+function addProduct() {
+  let name = document.getElementById("productName").value;
+  let price = parseFloat(document.getElementById("productPrice").value);
+  let qty = parseInt(document.getElementById("productQty").value);
+  if(name && !isNaN(price) && !isNaN(qty)) {
+    products.push({name, price, qty});
+    renderProducts();
+    document.getElementById("productName").value = "";
+    document.getElementById("productPrice").value = "";
+    document.getElementById("productQty").value = "";
+  } else {
+    alert("من فضلك أدخل جميع بيانات المنتج بشكل صحيح");
+  }
+}
+
+function deleteProduct(index) {
+  products.splice(index,1);
+  renderProducts();
+}
+
+function addInvoice() {
+  let productIndex = document.getElementById("invoiceProduct").value;
+  let qty = parseInt(document.getElementById("invoiceQty").value);
+  let product = products[productIndex];
+  if(product && qty>0 && qty <= product.qty) {
+    let table = document.getElementById("invoicesTable");
+    let total = product.price * qty;
+    let row = table.insertRow();
+    row.insertCell(0).innerText = product.name;
+    row.insertCell(1).innerText = qty;
+    row.insertCell(2).innerText = total;
+    product.qty -= qty;
+    totalSales += total;
+    document.getElementById("totalSales").innerText = totalSales;
+    renderProducts();
+    document.getElementById("invoiceQty").value = "";
+  } else { 
+    alert("الكمية غير متوفرة أو غير صحيحة"); 
+  }
+}
+
+renderProducts();
+</script>
+</body>
+</html>
